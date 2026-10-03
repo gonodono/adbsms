@@ -114,38 +114,24 @@ private fun processCall(
     method: String,
     arg: String?
 ): Bundle {
+    val result = Bundle()
     val settings = context.appSettings()
-    return when (method) {
-        "notifyStatus" -> {
-            processBooleanCall(settings::notifyStatus, method, arg)
-        }
-        "notifyReceipts" -> {
-            processBooleanCall(settings::notifyReceipts, method, arg)
-        }
-        "logReceipts" -> {
-            processBooleanCall(settings::logReceipts, method, arg)
-        }
-        "storeReceivedSms" -> {
-            processBooleanCall(settings::storeReceivedSms, method, arg)
-        }
-        "updateStatus" -> {
-            updateStatusNotification(context)
-            Bundle.EMPTY
-        }
-        else -> {
-            error("Unknown method: $method")
-        }
-    }
-}
 
-private fun processBooleanCall(
-    setting: KMutableProperty0<Boolean>,
-    method: String,
-    arg: String?
-): Bundle =
-    if (arg == null) {
-        Bundle().apply { putBoolean(method, setting.get()) }
-    } else {
-        setting.set(arg.toBooleanStrict())
-        Bundle.EMPTY
+    fun processBoolean(setting: KMutableProperty0<Boolean>) =
+        if (arg == null) {
+            result.putBoolean(method, setting.get())
+        } else {
+            setting.set(arg.toBooleanStrict())
+        }
+
+    when (method) {
+        "notifyStatus" -> processBoolean(settings::notifyStatus)
+        "notifyReceipts" -> processBoolean(settings::notifyReceipts)
+        "logReceipts" -> processBoolean(settings::logReceipts)
+        "storeReceivedSms" -> processBoolean(settings::storeReceivedSms)
+        "updateStatus" -> updateStatusNotification(context)
+        else -> error("Unknown method: $method")
     }
+
+    return result
+}

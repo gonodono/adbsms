@@ -14,10 +14,10 @@ certain problematic environments. For example:
   possible `SecurityException`s and other failure modes.
 
 - On Marshmallow and above, non-default apps can see only `inbox` and `sent`
-  messages, and the shell may be constrained to the same restricted view.
+  messages, and the shell could be constrained to the same restricted view.
 
 This app handles the MMS and MMS-SMS Providers too, and, if your messaging
-client is so designed, RCS may also be found in the former.
+client is so designed, RCS might also be stored in the former.
 
 <br />
 
@@ -75,10 +75,6 @@ If you'd rather toggle these access options from the shell, consult the
 Should you not need the UI at all, you might prefer the [Minimal](#minimal)
 version.
 
-> [!NOTE]
-> The app's UI can be closed while running queries. It's not involved in
-> Provider operations.
-
 ### Accessory features
 
 These aren't strictly relevant to the core function, but they might be handy,
@@ -93,9 +89,9 @@ While adbsms is the default SMS app, these options are also offered:
   not covered currently due to complexity and lack of a public API,
   respectively.
 
-- Receipt logs and notifications for SMS and MMS, though the latter are bare
-  event notices with no actual message data. Nothing for RCS again because of
-  the missing API.
+- Receipt logs and notifications for SMS and MMS, though those for the latter
+  format are bare event notices with no actual message data. Nothing for RCS
+  again because of the missing API.
 
 These features are all toggled through user settings that can also be
 [modified from the shell](#accessory-feature-settings). Status notification
@@ -116,6 +112,10 @@ necessary to access this app's Provider.
 
 To keep things brief, only the SMS Provider is demonstrated here, but the
 authority substitution works the same for [the others](#providers) too.
+
+> [!NOTE]
+> The app's UI can be closed while running queries and such. It's not involved
+> in Provider operations.
 
 ### Read-only operations
 
@@ -286,19 +286,15 @@ The `call` command is used for these non-CRUD operations.
 adb shell content call --uri <URI> --method <METHOD> [--arg <ARG>] [--extra <BINDING> ...]
 ```
 
-`<URI>` should be a base content URI. Any of the app's
+`<URI>` should be a base content URI. Any of the main app's
 [Authorities](#authorities) can be used, since the call is meant for its
-Provider and won't go any further.
-
-The feature name is passed through `<METHOD>`, and the optional `<ARG>` has a
-dual use as both getter and setter, so to speak. `<BINDING>` isn't used for the
-call, but the returned result will be a similar structure.
+Provider and won't go any further. The feature name is passed through
+`<METHOD>`, and the optional `<ARG>` has dual use as both getter and setter, so
+to speak. `<BINDING>` isn't used here.
 
 As for `<ARG>`, if it's omitted, the call acts as a getter, and the result will
-be a `Bundle` containing a single value.
-
-If `<ARG>` is included, the call acts as a setter, and the given feature setting
-is updated with the new value.
+be a `Bundle` containing a single value. If `<ARG>` is included, the call acts
+as a setter, and the given feature setting is updated with the new value.
 
 For example, to get the current `notifyStatus` value:
 
@@ -306,7 +302,7 @@ For example, to get the current `notifyStatus` value:
 adb shell content call --uri content://adbsms --method notifyStatus
 ```
 
-Which returns something like:
+Which, with the default value, returns:
 
 ```
 Result: Bundle[{notifyStatus=true}]
@@ -318,9 +314,8 @@ To instead set `notifyStatus`, it's the same command with the `<ARG>` appended:
 adb shell content call --uri content://adbsms --method notifyStatus --arg false
 ```
 
-Setters return an empty `Bundle` upon success – or, more accurately, upon not
-throwing – since returning `null` can cause `NullPointerException`s in some
-environments, and a token _success_ value would just be confusing.
+Setters return an empty `Bundle`. Returning `null` can cause `Exception`s in
+some environments, and a token _success_ value would just be confusing.
 
 ```
 Result: Bundle[{}]
@@ -328,9 +323,8 @@ Result: Bundle[{}]
 
 ### Status notification updates
 
-It is possible to trigger updates to the status notification from the shell.
-Since these are normally enacted automatically by the UI, this allows for
-refreshing headlessly.
+Updates for state changes are normally enacted automatically by the UI. This CLI
+trigger allows for refreshing headlessly.
 
 If you plan to manage notifications without ever opening the UI, you'll need to
 grant the necessary permission on API levels 33 (Android 13, Tiramisu) and
@@ -340,22 +334,24 @@ newer, through Settings or with:
 adb shell pm grant dev.gonodono.adbsms android.permission.POST_NOTIFICATIONS
 ```
 
-To fire, make a `call` to the `updateStatus` method with no `<ARG>`.
+To fire, make a `call` to the `updateStatus` method with no `<ARG>`. The
+internal function determines the current state on its own, so we don't need to
+pass anything.
 
 ```
 adb shell content call --uri content://adbsms --method updateStatus
 ```
 
-As with the setters, this will result in an empty `Bundle` upon not throwing.
+As with the setters, this will result in an empty `Bundle`.
 
 ```
 Result: Bundle[{}]
 ```
 
-If you're handling everything from the shell and wish to keep the status
-notification updated, you _must_ call `updateStatus` after every relevant
-change, e.g., upon first granting the `READ_SMS` permission, whenever
-`notifyStatus` is modified, etc.
+If you're handling everything from the shell and wish to keep the notification
+current, you _must_ call `updateStatus` after every pertinent change, e.g., upon
+first granting the `READ_SMS` permission, whenever `notifyStatus` is modified,
+etc.
 
 <br />
 
@@ -407,6 +403,7 @@ holds the role.
 ### Command line changes
 
 The only differences here are the application ID and authority substitutions.
+
 For instance, to set up read-only access, amend the application ID in the
 command given [above](#read-only-setup).
 
@@ -483,7 +480,8 @@ ProGuard and whatnot to "unsigned" builds.
 
 > [!NOTE]
 > Signing these APKs with a debug key means that the key is going to change for
-> each release. Any existing prior versions must be uninstalled before updating.
+> each release. Any existing prior versions must be uninstalled before
+> upgrading.
 
 I'm not encouraging anyone to prefer the pre-built APKs; they're simply a
 convenience for users who don't have the setup available to do it themselves, or

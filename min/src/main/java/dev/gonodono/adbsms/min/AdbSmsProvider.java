@@ -3,8 +3,6 @@ package dev.gonodono.adbsms.min;
 import static android.Manifest.permission.READ_SMS;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 
-import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -55,12 +53,10 @@ public class AdbSmsProvider extends ContentProvider {
         return getContext().getContentResolver().update(toSystemUri(uri), values, selection, selectionArgs);
     }
 
-    @SuppressLint("UseRequiresApi")
-    @TargetApi(29)  // <- Avoiding androidx.annotations.
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         checkCallerIsShell();
-        return getContext().getContentResolver().openFile(toSystemUri(uri), mode, null);
+        return getContext().getContentResolver().openFileDescriptor(toSystemUri(uri), mode);
     }
 
     private static void checkCallerIsShell() {

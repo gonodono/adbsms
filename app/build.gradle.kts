@@ -1,12 +1,12 @@
 plugins {
-    id("com.android.application") version "9.4.1"
+    id("com.android.application") version "9.5.3"
 }
 
 android {
     namespace = "dev.gonodono.adbsms"
 
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 2 }
     }
     defaultConfig {
         applicationId = "dev.gonodono.adbsms"

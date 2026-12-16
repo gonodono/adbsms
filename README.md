@@ -69,12 +69,6 @@ After enabling the desired option, queries can be made as they normally are over
 e.g., `content://sms/…` becomes `content://adbsms/…`, etc. See the
 [Examples](#examples) below.
 
-If you'd rather toggle these access options from the shell, consult the
-[Headless](#headless) section.
-
-Should you not need the UI at all, you might prefer the [Minimal](#minimal)
-version.
-
 ### Accessory features
 
 These aren't strictly relevant to the core function, but they might be handy,
@@ -93,10 +87,12 @@ While adbsms is the default SMS app, these options are also offered:
   format are bare event notices with no actual message data. Nothing for RCS
   again because of the missing API.
 
-These features are all toggled through user settings that can also be
-[modified from the shell](#accessory-feature-settings). Status notification
-updates can be [triggered from there](#status-notification-updates) as well,
-allowing for completely headless operation.
+### UI alternatives
+
+If you'd rather toggle access options or any of the accessory features from the
+shell, consult the [Headless](#headless) section. The status notification can be
+[enabled and updated](#status-notification-updates) from there too, allowing for
+completely headless configuration as well.
 
 If you don't need any of these bells or whistles – e.g., if you intend for quick
 and temporary command line usage, as in a script – the [Minimal](#minimal)
@@ -110,12 +106,12 @@ You'll have to check `adb`'s documentation for details on all its possible
 options, but these few examples should at least clarify the URI modification
 necessary to access this app's Provider.
 
-To keep things brief, only the SMS Provider is demonstrated here, but the
-authority substitution works the same for [the others](#providers) too.
-
 > [!NOTE]
 > The app's UI can be closed while running queries and such. It's not involved
 > in Provider operations.
+
+To keep things brief, only the SMS Provider is demonstrated here, but the
+authority substitution works the same for [the others](#providers) too.
 
 ### Read-only operations
 
@@ -148,13 +144,13 @@ adb shell content delete --uri content://adbsms/137
 Or update an existing one:
 
 ```
-adb shell content update --uri content://adbsms/137 --bind body:s:"Updated\ text"
+adb shell content update --uri content://adbsms/137 --bind body:s:"'Updated text'"
 ```
 
 Or insert a new one:
 
 ```
-adb shell content insert --uri content://adbsms --bind body:s:"Draft\ text" --bind type:i:3
+adb shell content insert --uri content://adbsms --bind body:s:"'Draft text'" --bind type:i:3
 ```
 
 ### Schema and URIs
@@ -180,9 +176,9 @@ Alternatively, it can all be handled through the shell, as the rest of this
 section demonstrates.
 
 > [!CAUTION]
-> The status notification is _not_ directly updated by headless operations. That
-> must be done manually with an additional command. See [Status notification
-> updates](#status-notification-updates) below.
+> The status notification is _not_ directly updated by headless operations or
+> Settings changes. This must be handled manually with an additional command.
+> See [Status notification updates](#status-notification-updates) below.
 
 ### Read-only setup
 
@@ -235,20 +231,20 @@ Retrieving the current value is straightforward:
 adb shell settings get secure sms_default_application
 ```
 
-…as is setting a new value:
+As is setting a new value:
 
 ```
-adb shell settings put secure sms_default_application "dev.gonodono.adbsms"
+adb shell settings put secure sms_default_application dev.gonodono.adbsms
 ```
 
-…then call `put` again with the previous default when done, or `delete` if none.
+Then call `put` again with the previous default when done, or `delete` if none.
 
 Unfortunately, I'm not sure that this method is reliable everywhere, since the
 `sms_default_application` key is hidden from the SDK. A potential fallback could
 be had by launching the default app change action.
 
 ```
-adb shell am start -a android.provider.Telephony.ACTION_CHANGE_DEFAULT --es package "dev.gonodono.adbsms"
+adb shell am start -a android.provider.Telephony.ACTION_CHANGE_DEFAULT --es package dev.gonodono.adbsms
 ```
 
 Some form of UI interaction would be required since this does display a dialog,
@@ -266,11 +262,11 @@ functionality is active.
       <td><code>notifyStatus</code></td>
     </tr>
     <tr>
-      <td>Incoming message notifications</td>
+      <td>Incoming SMS/MMS notifications</td>
       <td><code>notifyReceipts</code></td>
     </tr>
     <tr>
-      <td>Incoming message logs</td>
+      <td>Incoming SMS/MMS logs</td>
       <td><code>logReceipts</code></td>
     </tr>
     <tr>
@@ -370,9 +366,9 @@ handled through Settings or the shell.
 Since there is no UI, adbsms.min doesn't have a launcher icon either, so you
 likely won't see it in the regular app list of your average home screen.
 
-The minimal app does have a distinct application ID – `dev.gonodono.adbsms.min`
-– and its own content [Authorities](#authorities), so it can be installed
-alongside the main app, if need be.
+The minimal app has a distinct application ID – `dev.gonodono.adbsms.min`– and
+its own content [Authorities](#authorities), so it can be installed alongside
+the main app, if need be.
 
 This version also can assume the default SMS app role for full access, since it
 has all the necessary components registered. However, none of the underlying
@@ -388,14 +384,14 @@ holds the role.
 <div align="center">
 
 | Feature                        | Main app |       Minimal app        |
-|--------------------------------|:--------:|:------------------------:|
+| ------------------------------ | :------: | :----------------------: |
 | User interface                 |   Yes    | <sub><sup>No</sup></sub> |
 | Headless operation             |   Yes    |           Yes            |
 | Read-only access               |   Yes    |           Yes            |
 | Full access                    |   Yes    |           Yes            |
 | Persistent status notification |   Yes    | <sub><sup>No</sup></sub> |
-| Incoming message notifications |   Yes    | <sub><sup>No</sup></sub> |
-| Incoming message logs          |   Yes    | <sub><sup>No</sup></sub> |
+| Incoming SMS/MMS notifications |   Yes    | <sub><sup>No</sup></sub> |
+| Incoming SMS/MMS logs          |   Yes    | <sub><sup>No</sup></sub> |
 | Incoming SMS storage           |   Yes    | <sub><sup>No</sup></sub> |
 
 </div>
@@ -424,7 +420,7 @@ The second one similarly so:
 adb shell content query --uri content://adbsms.min/sent --projection address:body
 ```
 
-Et cetera.
+_Et cetera_.
 
 <br />
 
@@ -448,12 +444,12 @@ along with the unique authorities for both the main app and the
 <div align="center">
 
 | Provider | Authority |   Main app   |   Minimal app    |
-|:--------:|:---------:|:------------:|:----------------:|
+| :------: | :-------: | :----------: | :--------------: |
 |   SMS    |   `sms`   |   `adbsms`   |   `adbsms.min`   |
 |   MMS    |   `mms`   |   `adbmms`   |   `adbmms.min`   |
 | MMS-SMS  | `mms-sms` | `adbmms-sms` | `adbmms-sms.min` |
 
-<sup>(RCS, if present, will be in the MMS Provider.)</sup>
+<sup>RCS, if present, will be in the MMS Provider.</sup>
 
 </div>
 
@@ -502,13 +498,17 @@ New items are listed first.
 
 Those with headings ending in question marks are soliciting user feedback.
 
-### Upgrading to 0.0.13
+### Restoring app icons?
 
-In this version, the apps' Providers have had their authorities expanded to
-cover all the standard message Providers. For anyone building this themselves
-with a constant key, if you still have a prior version installed, Android
-technically should be able to upgrade without issue. If you have any problems,
-however, you may need to uninstall first.
+Prior to the addition of the `:min` module, I'd been "golfing" the main app,
+i.e., shrinking its APK file by various means. At some point, I removed all but
+one icon resolution, so any device that isn't using that particular DPI is
+scaling the only available raster image.
+
+I'd imagine that most people are using this as a temporary tool and don't really
+care what the icon looks like, but if it's causing a problem for anyone, I can
+easily restore those other resolutions (adds ~5kb). Please feel free to [file an
+issue][issue] for it.
 
 ### Proper APK signing?
 
@@ -524,7 +524,7 @@ these unsigned anyway, especially with the rise of agents and their proclivity
 for devising novel "attacks".
 
 I don't foresee any problems if I do start signing with a static key, but I'll
-hold off for a release or two to give users a chance to [object][issue] if it's
+wait until release 0.0.15 to give users a chance to [object][issue] if it's
 going to cause issues.
 
 ### Other system Providers?
@@ -596,13 +596,14 @@ the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software. ead THE SOFTWARE IS PROVIDED "AS
-IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
-FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
-THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 [wiki]: https://github.com/gonodono/adbsms/wiki
 [issue]: https://github.com/gonodono/adbsms/issues/new

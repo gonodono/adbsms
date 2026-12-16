@@ -47,6 +47,8 @@ class MainActivity : Activity() {
     private fun checkPostNotificationsPermission() {
         if (Build.VERSION.SDK_INT < 33) return
         if (hasPostNotificationsPermission()) return
+        if (!appSettings().run { notifyStatus || notifyReceipts }) return
+
         requestPermission(POST_NOTIFICATIONS)
     }
 
@@ -116,22 +118,16 @@ class MainActivity : Activity() {
             show()
         }
 
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menu ?: return false
-
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.options_main, menu)
-
         return true
     }
 
-    override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
-        menu ?: return false
-
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         val canPost = canPostNotifications()
         val status = menu.findItem(R.id.option_notify_status)
         status.isChecked = canPost && appSettings().notifyStatus
         status.isEnabled = canPost
-
         return true
     }
 

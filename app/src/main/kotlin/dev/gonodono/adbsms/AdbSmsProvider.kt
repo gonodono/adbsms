@@ -1,7 +1,5 @@
 package dev.gonodono.adbsms
 
-import android.annotation.SuppressLint
-import android.annotation.TargetApi
 import android.content.ContentProvider
 import android.content.ContentResolver
 import android.content.ContentValues
@@ -77,11 +75,9 @@ class AdbSmsProvider : ContentProvider() {
         )
     }
 
-    @SuppressLint("UseRequiresApi")
-    @TargetApi(29)  // <- Avoiding androidx.annotations.
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         checkCallerIsShell()
-        return contentResolver.openFile(uri.toSystemUri(), mode, null)
+        return contentResolver.openFileDescriptor(uri.toSystemUri(), mode)
     }
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {

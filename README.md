@@ -54,9 +54,9 @@ The app offers two levels of access to the system Providers:
 
 - **Read-only**, by acquiring the `READ_SMS` permission
 
-  This option is the most straightforward of the two. However, on Marshmallow
-  and above, you will be able to view only `inbox` and `sent` messages. (To
-  clarify, `READ_SMS` does grant access to all three Providers.)
+  This option is the most straightforward of the two. On Marshmallow and above,
+  however, you'll be able to view only `inbox` and `sent` messages. (To clarify,
+  `READ_SMS` does grant access to all three Providers.)
 
 - **Full access**, by temporarily assuming the default SMS app role
 
@@ -252,6 +252,8 @@ though it is relatively simple and amenable to the standard automation tools.
 
 ### Accessory feature settings
 
+<sup>_(Main app only)_</sup>
+
 Each feature setting has a corresponding boolean flag; when `true`, the given
 functionality is active.
 
@@ -319,8 +321,11 @@ Result: Bundle[{}]
 
 ### Status notification updates
 
-Updates for state changes are normally enacted automatically by the UI. This CLI
-trigger allows for refreshing headlessly.
+<sup>_(Main app only)_</sup>
+
+Updates for state changes are normally enacted automatically as a side effect of
+UI interactions and callbacks. This CLI trigger allows for refreshing headlessly
+instead.
 
 If you plan to manage notifications without ever opening the UI, you'll need to
 grant the necessary permission on API levels 33 (Android 13, Tiramisu) and
@@ -366,7 +371,7 @@ handled through Settings or the shell.
 Since there is no UI, adbsms.min doesn't have a launcher icon either, so you
 likely won't see it in the regular app list of your average home screen.
 
-The minimal app has a distinct application ID – `dev.gonodono.adbsms.min`– and
+The minimal app has a distinct application ID – `dev.gonodono.adbsms.min` – and
 its own content [Authorities](#authorities), so it can be installed alongside
 the main app, if need be.
 
@@ -494,21 +499,48 @@ be found on [the Actions tab][actions].
 
 ## Notes
 
-New items are listed first.
+<details>
+  <summary>Subsections</summary>
 
-Those with headings ending in question marks are soliciting user feedback.
+- [Minimum Android versions](#minimum-android-versions)
+- [Full access limitations](#full-access-limitations)
+- [Supported Provider operations](#supported-provider-operations)
+- [Proper APK signing?](#proper-apk-signing)
+- [Restoring app icons?](#restoring-app-icons)
+- [Other system Providers?](#other-system-providers)
+- [Bug reports](#bug-reports)
+</details>
 
-### Restoring app icons?
+Items with headings ending in question marks are soliciting user feedback.
 
-Prior to the addition of the `:min` module, I'd been "golfing" the main app,
-i.e., shrinking its APK file by various means. At some point, I removed all but
-one icon resolution, so any device that isn't using that particular DPI is
-scaling the only available raster image.
+### Minimum Android versions
 
-I'd imagine that most people are using this as a temporary tool and don't really
-care what the icon looks like, but if it's causing a problem for anyone, I can
-easily restore those other resolutions (adds ~5kb). Please feel free to [file an
-issue][issue] for it.
+The `minSdk` for the `:app` module is 24 (Nougat). If you need that to be lower
+and you're cloning the repo, I'll assume that you can figure out where to add
+the necessary checks and such. If anyone really needs the pre-built APK to
+support prior versions, [file an issue][issue] as a request for the desired
+minimum and I'll see what I can do.
+
+The `minSdk` for the `:min` module is 19 (KitKat), which is the version that
+introduced the official SMS API. I doubt that anyone is running anything that
+old anymore, but it would be the same code with any newer version too, so might
+as well.
+
+### Full access limitations
+
+If you plan to use the **Full access** option in order to get at the hidden
+message types, you should know that not all SMS apps utilize each one. Though
+most use `inbox` and `sent` consistently, it seems that many apps don't use
+`draft` and/or the others at all. Apparently they save those messages to
+internal storage instead, for whatever reason. Just a heads-up.
+
+### Supported Provider operations
+
+I haven't implemented every possible `ContentProvider` operation in either [the
+main `AdbSmsProvider`][provider] or [the minimal one][provider.min], but they do
+cover all the required overrides. I _think_ that should be sufficient for
+everything that `adb` can do, but if you find something I've missed, please
+[file an issue][issue] for it.
 
 ### Proper APK signing?
 
@@ -521,11 +553,23 @@ If you're savvy enough to be using this in the first place, you're clearly smart
 enough to _not_ install this app unless you've downloaded it straight from here.
 However, I'm becoming increasingly convinced that it's not a great idea to leave
 these unsigned anyway, especially with the rise of agents and their proclivity
-for devising novel "attacks".
+for devising novel applications and exploits.
 
 I don't foresee any problems if I do start signing with a static key, but I'll
 wait until release 0.0.15 to give users a chance to [object][issue] if it's
 going to cause issues.
+
+### Restoring app icons?
+
+Prior to the addition of the `:min` module, I'd been "golfing" the main app,
+i.e., shrinking its APK file by various means. At some point, I removed all but
+one icon resolution, so any device that isn't using that particular DPI is
+scaling the only available raster image.
+
+I'd imagine that most people are using this as a temporary tool and don't really
+care what the icon looks like, but if it's causing a problem for anyone, I can
+easily restore those other resolutions (adds ~5kb). Please feel free to [file an
+issue][issue] for it.
 
 ### Other system Providers?
 
@@ -545,35 +589,6 @@ These are those that I think can be accessed through `adb`, at least to some
 practical effect, anyway. If you might find it useful for adbsms – or a
 separate, similar app – to handle any of these, please feel free to file an
 [issue][issue] as a request.
-
-### Minimum Android versions
-
-The `minSdk` for the `:app` module is 24 (Nougat). If you need that to be lower
-and you're cloning the repo, I'll assume that you can figure out where to add
-the necessary checks and such. If anyone really needs the pre-built APK to
-support prior versions, [file an issue][issue] as a request for the desired
-minimum and I'll see what I can do.
-
-The `minSdk` for the `:min` module is 19 (KitKat), which is the version that
-introduced the official SMS API. I doubt that anyone is running anything that
-old anymore, but it would be the same code with any newer version too, so might
-as well.
-
-### Supported Provider operations
-
-I haven't implemented every possible `ContentProvider` operation in either [the
-main `AdbSmsProvider`][provider] or [the minimal one][provider.min], but they do
-cover all the required overrides. I _think_ that should be sufficient for
-everything that `adb` can do, but if you find something I've missed, please
-[file an issue][issue] for it.
-
-### Full access limitations
-
-If you plan to use the **Full access** option in order to get at the hidden
-message types, you should know that not all SMS apps utilize each one. Though
-most use `inbox` and `sent` consistently, it seems that many apps don't use
-`draft` and/or the others at all. Apparently they save those messages to
-internal storage instead, for whatever reason. Just a heads-up.
 
 ### Bug reports
 

@@ -2,6 +2,8 @@ name: Build and release APKs
 
 on:
   push:
+    branches:
+      - main
     tags:
       - '*.*.*'
 
